@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../screens/HomeScreen';
 import DetailScreen from '../screens/DetailScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
+import MapScreen from '../screens/MapScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import type { RootStackParamList, TabParamList } from '../types';
  
@@ -29,6 +30,11 @@ const icon = (emoji: string) => () => <Text style={{ fontSize: 20 }}>{emoji}</Te
 export default function AppNavigator() {
   return (
     <Tab.Navigator>
+      <Tab.Screen
+      name="Map"
+        component={MapScreen}
+        options={{ title: 'Bản đồ', headerShown: false, tabBarIcon: icon('📍') }}
+      />
       <Tab.Screen
         name="Explore"
         component={ExploreStack}
