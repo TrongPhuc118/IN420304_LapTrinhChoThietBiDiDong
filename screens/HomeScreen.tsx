@@ -22,6 +22,8 @@ import { fetchCafesPage } from '../services/api';
 import { useFavorites } from '../context/FavoritesContext';
 import { colors, radius, space } from '../theme';
 import type { Cafe, CafeWithDistance, RootStackParamList } from '../types';
+import ActionSheet from '../components/ActionSheet';
+
 
 type HomeProps = NativeStackScreenProps<RootStackParamList, 'Home'>;
 type SortBy = 'rating' | 'name' | 'near';
@@ -36,6 +38,8 @@ export default function HomeScreen({ navigation }: HomeProps) {
   const [progress, setProgress] = useState(0); // 0..1 across all pages
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sheetCafe, setSheetCafe] = useState<CafeWithDistance | null>(null); // cafe whose action sheet is open
+
 
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
@@ -116,7 +120,6 @@ export default function HomeScreen({ navigation }: HomeProps) {
 
   const header = (
     <View style={styles.header}>
-      <Text>{JSON.stringify(coords)}</Text>
       {progress < 1 && (
         <View style={{ gap: 6 }}>
           <ProgressBar value={progress} />
@@ -145,6 +148,7 @@ export default function HomeScreen({ navigation }: HomeProps) {
   );
 
   return (
+    <>
     <FlatList
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={styles.list}
@@ -156,6 +160,7 @@ export default function HomeScreen({ navigation }: HomeProps) {
           liked={isFavorite(item.id)}
           onToggleLike={() => toggle(item.id)}
           onPress={() => navigation.navigate('Detail', { cafe: item })}
+          onLongPress={() => setSheetCafe(item)}
         />
       )}
       ListHeaderComponent={header}
@@ -163,6 +168,24 @@ export default function HomeScreen({ navigation }: HomeProps) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
       keyboardShouldPersistTaps="handled"
     />
+    <ActionSheet
+      visible={sheetCafe !== null}
+      title={sheetCafe?.name}
+      onClose={() => setSheetCafe(null)}
+      actions={
+        sheetCafe
+          ? [
+              { label: 'Xem chi tiết', onPress: () => navigation.navigate('Detail', { cafe: sheetCafe }) },
+              { label: 'Đặt bàn', onPress: () => navigation.navigate('Booking', { cafe: sheetCafe }) },
+              {
+                label: isFavorite(sheetCafe.id) ? 'Bỏ yêu thích' : 'Thêm vào yêu thích',
+                onPress: () => toggle(sheetCafe.id),
+              },
+            ]
+          : []
+      }
+    />
+    </>
   );
 }
 

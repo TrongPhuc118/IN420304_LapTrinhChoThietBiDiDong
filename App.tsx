@@ -1,16 +1,18 @@
 import { NavigationContainer } from '@react-navigation/native';
-import { FavoritesProvider } from './context/FavoritesContext';
-import AppNavigator from './navigation/AppNavigator';
 import { BookingsProvider } from './context/BookingsContext';
-
+import { FavoritesProvider } from './context/FavoritesContext';
+import { ToastProvider } from './context/ToastContext';
+import AppNavigator from './navigation/AppNavigator';
 
 export default function App() {
   return (
     <FavoritesProvider>
       <BookingsProvider>
-        <NavigationContainer>
-          <AppNavigator />
-        </NavigationContainer>
+        <ToastProvider>
+          <NavigationContainer>
+            <AppNavigator />
+          </NavigationContainer>
+        </ToastProvider>
       </BookingsProvider>
     </FavoritesProvider>
   );
