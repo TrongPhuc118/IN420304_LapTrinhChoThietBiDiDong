@@ -5,6 +5,7 @@ import { CAFES } from '../data/cafes';
 import { useFavorites } from '../context/FavoritesContext';
 import { colors, space } from '../theme';
 import type { TabParamList } from '../types';
+import SwipeRow from '../components/SwipeRow';
 
 type FavoritesProps = BottomTabScreenProps<TabParamList, 'Favorites'>;
 
@@ -33,14 +34,16 @@ export default function FavoritesScreen({ navigation }: FavoritesProps) {
           <Text style={styles.clear}>Xóa tất cả</Text>
         </Pressable>
       )}
+      {favorites.length > 0 && <Text style={styles.hint}>Vuốt sang trái để xóa</Text>}
       {favorites.map((cafe) => (
-        <CafeCard
-          key={cafe.id}
-          cafe={cafe}
-          liked
-          onToggleLike={() => toggle(cafe.id)}
-          onPress={() => navigation.navigate('Explore', { screen: 'Detail', params: { cafe } })}
-        />
+         <SwipeRow key={cafe.id} onDelete={() => toggle(cafe.id)}>
+          <CafeCard
+            cafe={cafe}
+            liked
+            onToggleLike={() => toggle(cafe.id)}
+            onPress={() => navigation.navigate('Explore', { screen: 'Detail', params: { cafe } })}
+          />
+        </SwipeRow>
       ))}
     </ScrollView>
   );
@@ -49,4 +52,5 @@ export default function FavoritesScreen({ navigation }: FavoritesProps) {
 const styles = StyleSheet.create({
   clear: { alignSelf: 'flex-end', color: colors.accent, fontWeight: '600' },
   empty: { textAlign: 'center', color: colors.mute, marginTop: 80, fontSize: 16 },
+  hint: { color: colors.mute, fontSize: 13 },
 });
